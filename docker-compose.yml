@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  kele-agent:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # 选择提供商
+      - LLM_PROVIDER=${LLM_PROVIDER:-anthropic}
+
+      # OpenAI
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o}
+
+      # Anthropic Claude
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-opus-4-5-20251101}
+
+      # Google Gemini
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - GOOGLE_MODEL=${GOOGLE_MODEL:-gemini-3.0-pro}
+
+      # 阿里云
+      - ALIBABA_API_KEY=${ALIBABA_API_KEY}
+      - ALIBABA_MODEL=${ALIBABA_MODEL:-qwen-max}
+
+      # 百度
+      - BAIDU_API_KEY=${BAIDU_API_KEY}
+      - BAIDU_SECRET_KEY=${BAIDU_SECRET_KEY}
+      - BAIDU_MODEL=${BAIDU_MODEL:-ernie-4.0}
+
+      # Ollama
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3}
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./skills/user:/app/skills/user
+    restart: unless-stopped
+
+  # 可选: 本地 Ollama 服务
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    profiles:
+      - ollama
+
+volumes:
+  ollama_data:

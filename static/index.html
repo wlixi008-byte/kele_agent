@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KELE Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-tertiary: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #7c3aed;
+            --accent-hover: #8b5cf6;
+            --border: #2a2a2a;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent), #ec4899);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.error {
+            background: var(--error);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .settings-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+
+        .settings-btn:hover {
+            background: var(--bg-secondary);
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .settings-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Settings Panel */
+        .settings-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .settings-overlay.active {
+            display: flex;
+        }
+
+        .settings-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 500px;
+            max-width: 90vw;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideIn 0.2s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .settings-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            border-color: var(--accent);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .provider-config {
+            display: none;
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            margin-top: 16px;
+        }
+
+        .provider-config.active {
+            display: block;
+        }
+
+        .provider-config h4 {
+            font-size: 14px;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        .settings-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border: 1px solid var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            z-index: 200;
+            display: none;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Main Chat Area */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px;
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+            scroll-behavior: smooth;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        /* Welcome Screen */
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent), #ec4899);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 24px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        .api-key-warning {
+            display: none;
+            margin-top: 20px;
+            padding: 16px 24px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+            border-radius: 12px;
+            color: var(--error);
+            font-size: 14px;
+        }
+
+        .api-key-warning.show {
+            display: block;
+        }
+
+        .api-key-warning a {
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 32px;
+            justify-content: center;
+        }
+
+        .suggestion {
+            padding: 12px 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .suggestion:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        /* Messages */
+        .message {
+            margin-bottom: 24px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .message.user .message-avatar {
+            background: var(--accent);
+        }
+
+        .message.assistant .message-avatar {
+            background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+        }
+
+        .message-role {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .message-content {
+            padding-left: 44px;
+            line-height: 1.7;
+            color: var(--text-primary);
+        }
+
+        .message-content pre {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 12px 0;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+        }
+
+        .message-content code {
+            background: var(--bg-secondary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+        }
+
+        /* Tool/Skill Badge */
+        .tool-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--warning);
+            margin-bottom: 12px;
+            margin-left: 44px;
+        }
+
+        .tool-badge svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Thinking Indicator */
+        .thinking {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            margin-left: 44px;
+            color: var(--text-secondary);
+        }
+
+        .thinking-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .thinking-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .thinking-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .thinking-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 20px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 16px;
+            transition: border-color 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent);
+        }
+
+        .input-wrapper textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            line-height: 1.5;
+            resize: none;
+            min-height: 24px;
+            max-height: 200px;
+            font-family: inherit;
+        }
+
+        .input-wrapper textarea::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .send-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        /* Footer Info */
+        .footer-info {
+            text-align: center;
+            padding: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .model-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .model-badge {
+            padding: 4px 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">K</div>
+            <span class="logo-text">KELE Agent</span>
+        </div>
+        <div class="header-actions">
+            <div class="status-badge">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="status-text">Ready</span>
+            </div>
+            <button class="settings-btn" onclick="openSettings()" title="Settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path
+                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                    </path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Settings Panel -->
+    <div class="settings-overlay" id="settingsOverlay" onclick="closeSettingsOnOverlay(event)">
+        <div class="settings-panel">
+            <div class="settings-header">
+                <h2>Settings</h2>
+                <button class="close-btn" onclick="closeSettings()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="settings-body">
+                <div class="form-group">
+                    <label>Model Provider</label>
+                    <select id="providerSelect" onchange="onProviderChange()">
+                        <option value="openai">OpenAI (GPT-4)</option>
+                        <option value="anthropic">Anthropic (Claude)</option>
+                        <option value="google">Google (Gemini)</option>
+                        <option value="alibaba">Alibaba (Qwen)</option>
+                        <option value="baidu">Baidu (ERNIE)</option>
+                        <option value="ollama">Ollama (Local)</option>
+                    </select>
+                </div>
+
+                <!-- OpenAI Config -->
+                <div class="provider-config" id="config-openai">
+                    <h4>OpenAI Configuration</h4>
+                    <div class="form-group">
+                        <label>API Key</label>
+                        <input type="password" id="openai-key" placeholder="sk-...">
+                        <small>Get your API key from <a href="https://platform.openai.com/api-keys"
+                                target="_blank">OpenAI Platform</a></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Base URL (Optional)</label>
+                        <input type="text" id="openai-base" placeholder="https://api.openai.com/v1">
+                    </div>
+                    <div class="form-group">
+                        <label>Model</label>
+                        <select id="openai-model">
+                            <option value="gpt-4o">GPT-4o</option>
+                            <option value="gpt-4o-mini">GPT-4o Mini</option>
+                            <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                            <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Anthropic Config -->
+                <div class="provider-config" id="config-anthropic">
+                    <h4>Anthropic Configuration</h4>
+                    <div class="form-group">
+                        <label>API Key</label>
+                        <input type="password" id="anthropic-key" placeholder="sk-ant-...">
+                        <small>Get your API key from <a href="https://console.anthropic.com/" target="_blank">Anthropic
+                                Console</a></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Model</label>
+                        <select id="anthropic-model">
+                            <option value="claude-opus-4-5-20251101">Claude Opus 4.5</option>
+                            <option value="claude-sonnet-4-20250514">Claude Sonnet 4</option>
+                            <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet</option>
+                            <option value="claude-3-haiku-20240307">Claude 3 Haiku</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Google Config -->
+                <div class="provider-config" id="config-google">
+                    <h4>Google Configuration</h4>
+                    <div class="form-group">
+                        <label>API Key</label>
+                        <input type="password" id="google-key" placeholder="AIza...">
+                        <small>Get your API key from <a href="https://makersuite.google.com/app/apikey"
+                                target="_blank">Google AI Studio</a></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Model</label>
+                        <select id="google-model">
+                            <option value="gemini-3-flash-preview">Gemini 3.0 Flash Preview</option>
+                            <option value="gemini-2.0-flash-exp">Gemini 2.0 Flash (Exp)</option>
+                            <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Alibaba Config -->
+                <div class="provider-config" id="config-alibaba">
+                    <h4>Alibaba (Qwen) Configuration</h4>
+                    <div class="form-group">
+                        <label>API Key</label>
+                        <input type="password" id="alibaba-key" placeholder="sk-...">
+                        <small>Get your API key from <a href="https://dashscope.console.aliyun.com/"
+                                target="_blank">DashScope Console</a></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Model</label>
+                        <select id="alibaba-model">
+                            <option value="qwen-max">Qwen Max</option>
+                            <option value="qwen-plus">Qwen Plus</option>
+                            <option value="qwen-turbo">Qwen Turbo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Baidu Config -->
+                <div class="provider-config" id="config-baidu">
+                    <h4>Baidu (ERNIE) Configuration</h4>
+                    <div class="form-group">
+                        <label>API Key</label>
+                        <input type="password" id="baidu-key" placeholder="API Key">
+                    </div>
+                    <div class="form-group">
+                        <label>Secret Key</label>
+                        <input type="password" id="baidu-secret" placeholder="Secret Key">
+                        <small>Get your keys from <a
+                                href="https://console.bce.baidu.com/qianfan/ais/console/applicationConsole/application"
+                                target="_blank">Baidu AI Cloud</a></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Model</label>
+                        <select id="baidu-model">
+                            <option value="ernie-4.0">ERNIE 4.0</option>
+                            <option value="ernie-3.5">ERNIE 3.5</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Ollama Config -->
+                <div class="provider-config" id="config-ollama">
+                    <h4>Ollama Configuration</h4>
+                    <div class="form-group">
+                        <label>Base URL</label>
+                        <input type="text" id="ollama-base" placeholder="http://localhost:11434">
+                        <small>Make sure Ollama is running locally</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Model</label>
+                        <input type="text" id="ollama-model" placeholder="llama3">
+                    </div>
+                </div>
+            </div>
+            <div class="settings-footer">
+                <button class="btn btn-secondary" onclick="closeSettings()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveSettings()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <div class="chat-container">
+        <div class="messages" id="messages">
+            <div class="welcome" id="welcome">
+                <div class="welcome-icon">K</div>
+                <h1>KELE Agent</h1>
+                <p>Hi, I'm your intelligent assistant. Tell me what you need help with, and I'll do my best to assist
+                    you.</p>
+                <div class="api-key-warning" id="apiKeyWarning">
+                    Please configure your API Key first. <a onclick="openSettings()">Open Settings</a>
+                </div>
+                <div class="suggestions">
+                    <div class="suggestion" onclick="sendSuggestion('Help me write a Python script')">Write a Python
+                        script</div>
+                    <div class="suggestion" onclick="sendSuggestion('Search for information online')">Search online
+                    </div>
+                    <div class="suggestion" onclick="sendSuggestion('Analyze this code')">Analyze code</div>
+                    <div class="suggestion" onclick="sendSuggestion('What can you do?')">What can you do?</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <div class="input-wrapper">
+                <textarea id="input" placeholder="Tell me what you want to do..." rows="1"
+                    onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="footer-info">
+            <div class="model-info">
+                <span>KELE Agent v1.0</span>
+                <span class="model-badge" id="currentModel">-</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const messagesContainer = document.getElementById('messages');
+        const inputElement = document.getElementById('input');
+        const sendBtn = document.getElementById('sendBtn');
+        const welcomeScreen = document.getElementById('welcome');
+        const statusText = document.getElementById('status-text');
+        const statusDot = document.getElementById('statusDot');
+        const settingsOverlay = document.getElementById('settingsOverlay');
+        const providerSelect = document.getElementById('providerSelect');
+        const apiKeyWarning = document.getElementById('apiKeyWarning');
+        const currentModelBadge = document.getElementById('currentModel');
+        const toast = document.getElementById('toast');
+
+        let isProcessing = false;
+        let currentProvider = 'anthropic';
+        let currentModel = '';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStatus();
+        });
+
+        async function loadStatus() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+                currentProvider = data.provider;
+                currentModel = data.model;
+                currentModelBadge.textContent = `${currentProvider}: ${currentModel}`;
+                providerSelect.value = currentProvider;
+                onProviderChange();
+                statusDot.classList.remove('error');
+            } catch (error) {
+                statusDot.classList.add('error');
+                statusText.textContent = 'Error';
+                apiKeyWarning.classList.add('show');
+            }
+        }
+
+        function openSettings() {
+            settingsOverlay.classList.add('active');
+        }
+
+        function closeSettings() {
+            settingsOverlay.classList.remove('active');
+        }
+
+        function closeSettingsOnOverlay(event) {
+            if (event.target === settingsOverlay) {
+                closeSettings();
+            }
+        }
+
+        function onProviderChange() {
+            const provider = providerSelect.value;
+            document.querySelectorAll('.provider-config').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(`config-${provider}`).classList.add('active');
+        }
+
+        async function saveSettings() {
+            const provider = providerSelect.value;
+            let config = { provider };
+
+            switch (provider) {
+                case 'openai':
+                    config.api_key = document.getElementById('openai-key').value;
+                    config.base_url = document.getElementById('openai-base').value;
+                    config.model = document.getElementById('openai-model').value;
+                    break;
+                case 'anthropic':
+                    config.api_key = document.getElementById('anthropic-key').value;
+                    config.model = document.getElementById('anthropic-model').value;
+                    break;
+                case 'google':
+                    config.api_key = document.getElementById('google-key').value;
+                    config.model = document.getElementById('google-model').value;
+                    break;
+                case 'alibaba':
+                    config.api_key = document.getElementById('alibaba-key').value;
+                    config.model = document.getElementById('alibaba-model').value;
+                    break;
+                case 'baidu':
+                    config.api_key = document.getElementById('baidu-key').value;
+                    config.secret_key = document.getElementById('baidu-secret').value;
+                    config.model = document.getElementById('baidu-model').value;
+                    break;
+                case 'ollama':
+                    config.base_url = document.getElementById('ollama-base').value;
+                    config.model = document.getElementById('ollama-model').value;
+                    break;
+            }
+
+            try {
+                const response = await fetch('/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(config)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showToast('Settings saved successfully!', 'success');
+                    currentProvider = data.provider;
+                    currentModel = data.model;
+                    currentModelBadge.textContent = `${currentProvider}: ${currentModel}`;
+                    apiKeyWarning.classList.remove('show');
+                    statusDot.classList.remove('error');
+                    statusText.textContent = 'Ready';
+                    closeSettings();
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Failed to save settings', 'error');
+                }
+            } catch (error) {
+                showToast('Failed to save settings', 'error');
+            }
+        }
+
+        function showToast(message, type) {
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function sendSuggestion(text) {
+            inputElement.value = text;
+            sendMessage();
+        }
+
+        function hideWelcome() {
+            if (welcomeScreen) {
+                welcomeScreen.style.display = 'none';
+            }
+        }
+
+        function addMessage(role, content) {
+            hideWelcome();
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+
+            const avatar = role === 'user' ? 'U' : 'K';
+            const roleName = role === 'user' ? 'You' : 'KELE';
+
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <div class="message-avatar">${avatar}</div>
+                    <span class="message-role">${roleName}</span>
+                </div>
+                <div class="message-content">${formatContent(content)}</div>
+            `;
+
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+
+            return messageDiv;
+        }
+
+        function addToolBadge(toolName, parentMessage) {
+            const badge = document.createElement('div');
+            badge.className = 'tool-badge';
+            badge.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/>
+                </svg>
+                Using: ${toolName}
+            `;
+
+            const content = parentMessage.querySelector('.message-content');
+            content.insertBefore(badge, content.firstChild);
+        }
+
+        function showThinking() {
+            hideWelcome();
+
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'message assistant';
+            thinkingDiv.id = 'thinking';
+            thinkingDiv.innerHTML = `
+                <div class="message-header">
+                    <div class="message-avatar">K</div>
+                    <span class="message-role">KELE</span>
+                </div>
+                <div class="thinking">
+                    <div class="thinking-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span>Thinking...</span>
+                </div>
+            `;
+
+            messagesContainer.appendChild(thinkingDiv);
+            scrollToBottom();
+        }
+
+        function hideThinking() {
+            const thinking = document.getElementById('thinking');
+            if (thinking) {
+                thinking.remove();
+            }
+        }
+
+        function formatContent(content) {
+            // Escape HTML
+            let formatted = content
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            // Code blocks
+            formatted = formatted.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+
+            // Inline code
+            formatted = formatted.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+            // Line breaks
+            formatted = formatted.replace(/\n/g, '<br>');
+
+            return formatted;
+        }
+
+        function scrollToBottom() {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const message = inputElement.value.trim();
+            if (!message || isProcessing) return;
+
+            isProcessing = true;
+            sendBtn.disabled = true;
+            statusText.textContent = 'Processing...';
+
+            // Clear input
+            inputElement.value = '';
+            inputElement.style.height = 'auto';
+
+            // Add user message
+            addMessage('user', message);
+
+            // Show thinking
+            showThinking();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message }),
+                });
+
+                hideThinking();
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Request failed');
+                }
+
+                const data = await response.json();
+
+                // Add assistant message
+                const assistantMessage = addMessage('assistant', data.content);
+
+                // Show tool/skill badge if used
+                if (data.tool_used) {
+                    addToolBadge(data.tool_used, assistantMessage);
+                }
+                if (data.skill_used) {
+                    addToolBadge(data.skill_used, assistantMessage);
+                }
+
+            } catch (error) {
+                hideThinking();
+                addMessage('assistant', `Error: ${error.message}`);
+                console.error('Error:', error);
+            }
+
+            isProcessing = false;
+            sendBtn.disabled = false;
+            statusText.textContent = 'Ready';
+        }
+
+        // Focus input on load
+        inputElement.focus();
+    </script>
+</body>
+
+</html>
